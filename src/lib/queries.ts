@@ -2,7 +2,7 @@ import { cache } from "react";
 import { createClient } from "./supabase/server";
 import * as aggregations from "./aggregations";
 import { applyFilters, EMPTY_FILTERS, type ShipmentFilters } from "./filters";
-import type { Shipment } from "./types";
+import type { CleaningLogEntry, Shipment } from "./types";
 
 // Supabase returns at most `max_rows` (1000 by default) per request.
 const PAGE_SIZE = 1000;
@@ -72,4 +72,11 @@ export async function getMarginByZone(filters?: ShipmentFilters) {
 
 export async function getTradeFlows(filters?: ShipmentFilters) {
   return aggregations.tradeFlows(await getActiveShipments(filters));
+}
+
+export async function getCleaningLog(): Promise<CleaningLogEntry[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("cleaning_log").select("*").order("issue_number");
+  if (error) throw new Error(`Failed to load cleaning log: ${error.message}`);
+  return data as CleaningLogEntry[];
 }

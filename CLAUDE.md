@@ -16,10 +16,11 @@ Freight forwarding analytics dashboard for SAR Transport. Take-home assignment f
 src/
   app/              # Next.js App Router pages (server components by default)
     page.tsx         # Dashboard - KPIs, filters, trade lane map, charts
-    report/          # Data Quality Report (Part B) (not yet built)
+    report/          # Data Quality Report (Part B)
     enquiries/       # Enquiry Tracker CRM (Part C) (not yet built)
   components/
     dashboard/       # KPI cards, charts, filters, trade lane map
+    report/          # Issues table, date deep dive, impact summary
     layout/          # Navbar, shared layout components
   lib/
     cleaning/        # Data cleaning pipeline (10 issues, pure functions)
@@ -27,6 +28,7 @@ src/
     queries.ts       # Server-side Supabase query functions
     aggregations.ts  # Pure KPI/chart calculations (server and browser)
     filters.ts       # Dashboard filter types and filtering
+    report-data.ts   # Report figures recalculated from data/dataset.xlsx (server only)
     constants.ts     # Exchange rates, zone-branch map, port coordinates
     formatters.ts    # Indian currency (Cr/L), percentage, number formatting
     types.ts         # Shipment, Enquiry, CleaningLogEntry interfaces

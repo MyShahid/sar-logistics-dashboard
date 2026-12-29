@@ -5,6 +5,7 @@ import { ComposableMap, Geographies, Geography, useMapContext } from "react-simp
 // Land only: no country borders, so no disputed boundaries are drawn.
 import land from "world-atlas/land-110m.json";
 import type { TradeFlow } from "@/lib/aggregations";
+import type { ShipmentFilters } from "@/lib/filters";
 import { PORT_COORDINATES } from "@/lib/constants";
 import { formatIndianCurrency, formatNumber } from "@/lib/formatters";
 import { ChartCard } from "./chart-card";
@@ -125,7 +126,11 @@ function centreOnIndia(element: HTMLDivElement | null) {
   if (element) element.scrollLeft = element.scrollWidth * 0.66 - element.clientWidth / 2;
 }
 
-export function TradeLaneMap({ flows }: { flows: TradeFlow[] }) {
+export function TradeLaneMap({ flows, mode }: {
+  /** Already filtered, so only the selected mode's lanes are in here. */
+  flows: TradeFlow[];
+  mode: ShipmentFilters["mode"];
+}) {
   const [tooltip, setTooltip] = useState<{ x: number; y: number; flip: boolean; lines: string[] } | null>(null);
 
   const show: Show = (event, lines) => {
@@ -140,57 +145,65 @@ export function TradeLaneMap({ flows }: { flows: TradeFlow[] }) {
   return (
     <ChartCard title="Trade Lanes" description="Arc thickness shows shipment count. Hover an arc or port for details.">
       <ul className="mb-2 flex gap-4 text-xs">
-        {Object.entries(MODE_COLORS).map(([mode, color]) => (
-          <li key={mode} className="flex items-center gap-1.5">
+        {Object.entries(MODE_COLORS)
+          .filter(([name]) => mode === "All" || name === mode)
+          .map(([name, color]) => (
+          <li key={name} className="flex items-center gap-1.5">
             <span className="h-1 w-4 rounded-full" style={{ background: color }} />
-            {mode}
+            {name}
           </li>
         ))}
       </ul>
 
-      {/* On narrow screens the map keeps a readable size and scrolls sideways. */}
-      <div ref={centreOnIndia} className="overflow-x-auto rounded-lg bg-(--map-ocean)">
-        <div data-map className="relative min-w-[36rem]">
-          <ComposableMap
-            width={960}
-            height={440}
-            projection="geoNaturalEarth1"
-            // Centred between the Americas and East Asia, trimmed of the far south.
-            projectionConfig={{ scale: 190, center: [15, 18] }}
-            className="h-auto w-full"
-            aria-label="World map of trade lanes"
-          >
-            <Geographies geography={LAND}>
-              {({ geographies }) =>
-                geographies.map((geography) => (
-                  <Geography
-                    key={geography.rsmKey}
-                    geography={geography}
-                    tabIndex={-1}
-                    className="fill-(--map-land) stroke-(--map-land) outline-none"
-                  />
-                ))
-              }
-            </Geographies>
-            <Lanes flows={flows} show={show} hide={() => setTooltip(null)} />
-          </ComposableMap>
-
-          {tooltip && (
-            <div
-              role="tooltip"
-              className="pointer-events-none absolute z-10 w-max max-w-64 rounded-lg border bg-background px-2.5 py-1.5 text-xs shadow-xl"
-              style={{
-                left: tooltip.x,
-                top: tooltip.y + 14,
-                transform: tooltip.flip ? "translateX(-100%)" : undefined,
-              }}
+      <div className="relative">
+        {/* On narrow screens the map keeps a readable size and scrolls sideways. */}
+        <div ref={centreOnIndia} className="overflow-x-auto rounded-lg bg-(--map-ocean)">
+          <div data-map className="relative min-w-[36rem]">
+            <ComposableMap
+              width={960}
+              height={440}
+              projection="geoNaturalEarth1"
+              // Centred between the Americas and East Asia, trimmed of the far south.
+              projectionConfig={{ scale: 190, center: [15, 18] }}
+              className="h-auto w-full"
+              aria-label="World map of trade lanes"
             >
-              {tooltip.lines.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-            </div>
-          )}
+              <Geographies geography={LAND}>
+                {({ geographies }) =>
+                  geographies.map((geography) => (
+                    <Geography
+                      key={geography.rsmKey}
+                      geography={geography}
+                      tabIndex={-1}
+                      className="fill-(--map-land) stroke-(--map-land) outline-none"
+                    />
+                  ))
+                }
+              </Geographies>
+              <Lanes flows={flows} show={show} hide={() => setTooltip(null)} />
+            </ComposableMap>
+
+            {tooltip && (
+              <div
+                role="tooltip"
+                className="pointer-events-none absolute z-10 w-max max-w-64 rounded-lg border bg-background px-2.5 py-1.5 text-xs shadow-xl"
+                style={{
+                  left: tooltip.x,
+                  top: tooltip.y + 14,
+                  transform: tooltip.flip ? "translateX(-100%)" : undefined,
+                }}
+              >
+                {tooltip.lines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
+        {/* Outside the scrolling area, so it stays put on narrow screens. */}
+        <p className="pointer-events-none absolute top-2 left-2 rounded-md border border-white/15 bg-(--map-ocean)/90 px-2 py-1 text-xs text-white">
+          Showing: {mode === "All" ? "All modes" : `${mode} only`}
+        </p>
       </div>
 
       <details className="mt-3 text-sm">

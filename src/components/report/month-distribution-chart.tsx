@@ -9,14 +9,20 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { formatNumber } from "@/lib/formatters";
 import type { ReportData } from "@/lib/report-data";
 
 const config = {
-  stored: { label: "As stored in the file", color: "var(--chart-2)" },
-  corrected: { label: "After the fix", color: "var(--chart-1)" },
+  stored: { label: "Before cleaning", color: "var(--chart-2)" },
+  corrected: { label: "After cleaning", color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
 export function MonthDistributionChart({ data }: { data: ReportData["months"] }) {
+  const totals = data.reduce(
+    (sum, row) => ({ stored: sum.stored + row.stored, corrected: sum.corrected + row.corrected }),
+    { stored: 0, corrected: 0 },
+  );
+
   return (
     <figure>
       <figcaption className="mb-2 text-sm font-medium">
@@ -35,23 +41,30 @@ export function MonthDistributionChart({ data }: { data: ReportData["months"] })
       </ChartContainer>
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer text-muted-foreground">View as table</summary>
-        <table className="mt-2 w-full max-w-sm text-right tabular-nums">
+        <table className="mt-2 w-full max-w-md tabular-nums">
           <thead className="text-muted-foreground">
-            <tr>
-              <th scope="col" className="text-left font-medium">Month</th>
-              <th scope="col" className="font-medium">As stored</th>
-              <th scope="col" className="font-medium">After fix</th>
+            <tr className="border-b">
+              <th scope="col" className="px-2 py-1.5 text-left font-medium">Month</th>
+              <th scope="col" className="px-2 py-1.5 text-right font-medium">Before cleaning</th>
+              <th scope="col" className="px-2 py-1.5 text-right font-medium">After cleaning</th>
             </tr>
           </thead>
           <tbody>
             {data.map((row) => (
-              <tr key={row.month}>
-                <th scope="row" className="text-left font-normal">{row.month}</th>
-                <td>{row.stored}</td>
-                <td>{row.corrected}</td>
+              <tr key={row.month} className="border-b transition-colors hover:bg-muted/50">
+                <th scope="row" className="px-2 py-1.5 text-left font-normal">{row.month}</th>
+                <td className="px-2 py-1.5 text-right">{formatNumber(row.stored)}</td>
+                <td className="px-2 py-1.5 text-right">{formatNumber(row.corrected)}</td>
               </tr>
             ))}
           </tbody>
+          <tfoot className="font-bold">
+            <tr className="transition-colors hover:bg-muted/50">
+              <th scope="row" className="px-2 py-1.5 text-left">Total</th>
+              <td className="px-2 py-1.5 text-right">{formatNumber(totals.stored)}</td>
+              <td className="px-2 py-1.5 text-right">{formatNumber(totals.corrected)}</td>
+            </tr>
+          </tfoot>
         </table>
       </details>
     </figure>

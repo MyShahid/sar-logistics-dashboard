@@ -66,7 +66,7 @@ export function DashboardView({ shipments }: { shipments: ShipmentRecord[] }) {
         </Card>
       ) : (
         <>
-          <TradeLaneMap flows={data.flows} />
+          <TradeLaneMap flows={data.flows} mode={filters.mode} />
           <RevenueByMonth data={data.byMonth} />
 
           {/* min-w-0 lets charts shrink inside grid columns. */}

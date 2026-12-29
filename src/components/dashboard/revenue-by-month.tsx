@@ -22,6 +22,7 @@ const config = {
 export function RevenueByMonth({ data }: { data: MonthRevenue[] }) {
   // Only the top segment of a stack is rounded, which is Sea when there is no Air.
   const hasAir = data.some((row) => row.Air > 0);
+  const totals = data.reduce((sum, row) => ({ Sea: sum.Sea + row.Sea, Air: sum.Air + row.Air }), { Sea: 0, Air: 0 });
 
   return (
     <ChartCard title="Revenue by Month" description="By booking date, split by mode (₹ Cr)">
@@ -57,23 +58,33 @@ export function RevenueByMonth({ data }: { data: MonthRevenue[] }) {
 
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-muted-foreground">View as table</summary>
-        <table className="mt-2 w-full max-w-md text-right tabular-nums">
+        <table className="mt-2 w-full max-w-lg tabular-nums">
           <thead className="text-muted-foreground">
-            <tr>
-              <th scope="col" className="text-left font-medium">Month</th>
-              <th scope="col" className="font-medium">Sea</th>
-              <th scope="col" className="font-medium">Air</th>
+            <tr className="border-b">
+              <th scope="col" className="px-2 py-1.5 text-left font-medium">Month</th>
+              <th scope="col" className="px-2 py-1.5 text-right font-medium">Sea</th>
+              <th scope="col" className="px-2 py-1.5 text-right font-medium">Air</th>
+              <th scope="col" className="px-2 py-1.5 text-right font-medium">Total</th>
             </tr>
           </thead>
           <tbody>
             {data.map((row) => (
-              <tr key={row.month}>
-                <th scope="row" className="text-left font-normal">{row.month}</th>
-                <td>{formatCrore(row.Sea)}</td>
-                <td>{formatCrore(row.Air)}</td>
+              <tr key={row.month} className="border-b transition-colors hover:bg-muted/50">
+                <th scope="row" className="px-2 py-1.5 text-left font-normal">{row.month}</th>
+                <td className="px-2 py-1.5 text-right">{formatCrore(row.Sea)}</td>
+                <td className="px-2 py-1.5 text-right">{formatCrore(row.Air)}</td>
+                <td className="px-2 py-1.5 text-right">{formatCrore(row.Sea + row.Air)}</td>
               </tr>
             ))}
           </tbody>
+          <tfoot className="font-bold">
+            <tr className="transition-colors hover:bg-muted/50">
+              <th scope="row" className="px-2 py-1.5 text-left">Total</th>
+              <td className="px-2 py-1.5 text-right">{formatCrore(totals.Sea)}</td>
+              <td className="px-2 py-1.5 text-right">{formatCrore(totals.Air)}</td>
+              <td className="px-2 py-1.5 text-right">{formatCrore(totals.Sea + totals.Air)}</td>
+            </tr>
+          </tfoot>
         </table>
       </details>
     </ChartCard>

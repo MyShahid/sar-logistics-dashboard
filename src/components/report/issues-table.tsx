@@ -84,7 +84,8 @@ function ExampleTable({ title, example }: { title: string; example: Example }) {
   );
 }
 
-function IssueRow({ entry }: { entry: CleaningLogEntry }) {
+/** `position` is the row's place in the table, not the pipeline step that found the issue. */
+function IssueRow({ entry, position }: { entry: CleaningLogEntry; position: number }) {
   const [open, setOpen] = useState(false);
 
   const detailsId = `issue-${entry.issue_number}-details`;
@@ -92,7 +93,7 @@ function IssueRow({ entry }: { entry: CleaningLogEntry }) {
   return (
     <TableBody className="border-b">
       <TableRow className="cursor-pointer" onClick={() => setOpen(!open)}>
-        <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">{entry.issue_number}</TableCell>
+        <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">{position}</TableCell>
         <TableCell className="whitespace-normal">
           {/* The button makes the row operable from the keyboard. */}
           <button
@@ -158,8 +159,8 @@ export function IssuesTable({ entries }: { entries: CleaningLogEntry[] }) {
           <TableHead className="hidden sm:table-cell">Action taken</TableHead>
         </TableRow>
       </TableHeader>
-      {sorted.map((entry) => (
-        <IssueRow key={entry.issue_number} entry={entry} />
+      {sorted.map((entry, index) => (
+        <IssueRow key={entry.issue_number} entry={entry} position={index + 1} />
       ))}
     </Table>
   );

@@ -18,6 +18,7 @@ src/
     page.tsx         # Dashboard - KPIs, filters, trade lane map, charts
     report/          # Data Quality Report (Part B)
     enquiries/       # Enquiry Tracker CRM (Part C) - pipeline board and table view
+    ai-log/          # AI prompts and caught mistakes (static)
   components/
     dashboard/       # KPI cards, charts, filters, trade lane map
     report/          # Issues table, date deep dive, impact summary

@@ -21,7 +21,7 @@ function Examples({ rows, reading }: { rows: DateExample[]; reading: string }) {
       <TableCell>{row.stored}</TableCell>
       <TableCell className="font-medium">{row.corrected}</TableCell>
       <TableCell>{row.invoice ? format(parseISO(row.invoice), "d MMM yyyy") : "—"}</TableCell>
-      <TableCell className="whitespace-normal text-muted-foreground">{reading}</TableCell>
+      <TableCell className="min-w-56 whitespace-normal text-muted-foreground">{reading}</TableCell>
     </TableRow>
   ));
 }

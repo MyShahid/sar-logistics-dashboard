@@ -1,9 +1,28 @@
 import { KpiCards } from "@/components/dashboard/kpi-cards";
-import { Card } from "@/components/ui/card";
-import { calculateKpis, getActiveShipments } from "@/lib/queries";
+import { MarginByZone } from "@/components/dashboard/margin-by-zone";
+import { ModeDirectionSplit } from "@/components/dashboard/mode-direction-split";
+import { RevenueByMonth } from "@/components/dashboard/revenue-by-month";
+import { ShipmentsByBranch } from "@/components/dashboard/shipments-by-branch";
+import { TopCustomers } from "@/components/dashboard/top-customers";
+import {
+  calculateKpis,
+  getActiveShipments,
+  getMarginByZone,
+  getModeDirectionSplit,
+  getRevenueByMonth,
+  getShipmentsByBranch,
+  getTopCustomers,
+} from "@/lib/queries";
 
 export default async function DashboardPage() {
-  const kpis = calculateKpis(await getActiveShipments());
+  const [shipments, byMonth, byBranch, split, topCustomers, byZone] = await Promise.all([
+    getActiveShipments(),
+    getRevenueByMonth(),
+    getShipmentsByBranch(),
+    getModeDirectionSplit(),
+    getTopCustomers(),
+    getMarginByZone(),
+  ]);
 
   return (
     <>
@@ -15,18 +34,16 @@ export default async function DashboardPage() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        <KpiCards kpis={kpis} />
+        <KpiCards kpis={calculateKpis(shipments)} />
 
-        {/* Chart placeholders, to be replaced by real charts. */}
-        <section aria-label="Charts" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {["Chart 1", "Chart 2", "Chart 3", "Chart 4"].map((name) => (
-            <Card
-              key={name}
-              className="h-72 items-center justify-center border-dashed text-sm text-muted-foreground"
-            >
-              {name} coming soon
-            </Card>
-          ))}
+        <RevenueByMonth data={byMonth} />
+
+        {/* min-w-0 lets charts shrink inside grid columns. */}
+        <section aria-label="Breakdowns" className="grid grid-cols-1 gap-4 *:min-w-0 lg:grid-cols-2">
+          <ShipmentsByBranch data={byBranch} />
+          <ModeDirectionSplit data={split} />
+          <TopCustomers data={topCustomers} />
+          <MarginByZone data={byZone} />
         </section>
       </main>
     </>

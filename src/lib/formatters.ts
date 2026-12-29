@@ -22,3 +22,16 @@ export function formatIndianCurrency(amount: number): string {
 export function formatPercent(value: number): string {
   return `${value.toFixed(2)}%`;
 }
+
+/** Always in crore, for chart axes and bar labels: 9350000 -> "₹0.94 Cr". */
+export function formatCrore(amount: number, decimals = 2): string {
+  return `₹${(amount / CRORE).toFixed(decimals)} Cr`;
+}
+
+/** Unabbreviated rupees for tooltips: "₹36,15,26,656.30". */
+export function formatExactCurrency(amount: number): string {
+  return `₹${amount.toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}

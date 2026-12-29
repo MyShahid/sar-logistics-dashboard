@@ -1,8 +1,18 @@
 export type TransportMode = "Sea" | "Air";
 export type ShipmentDirection = "Import" | "Export";
 export type ShipmentStatus = "Delivered" | "In transit" | "Booked" | "Cancelled";
-export type EnquirySource = "Website" | "Referral" | "Cold Call" | "LinkedIn" | "Other";
-export type EnquiryStage = "New" | "Quoted" | "Follow-up" | "Won" | "Lost";
+/** Must match the CHECK constraints in supabase/migrations. */
+export const ENQUIRY_SOURCES = [
+  "Website",
+  "Referral",
+  "Cold Call",
+  "Trade Show",
+  "Existing Client",
+] as const;
+export type EnquirySource = (typeof ENQUIRY_SOURCES)[number];
+/** In pipeline order. */
+export const ENQUIRY_STAGES = ["New", "Contacted", "Quoted", "Won", "Lost"] as const;
+export type EnquiryStage = (typeof ENQUIRY_STAGES)[number];
 export type Severity = "Critical" | "High" | "Medium" | "Low";
 export type CleaningAction = "auto_fixed" | "flagged" | "excluded";
 

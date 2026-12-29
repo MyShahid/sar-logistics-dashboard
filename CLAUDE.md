@@ -17,15 +17,17 @@ src/
   app/              # Next.js App Router pages (server components by default)
     page.tsx         # Dashboard - KPIs, filters, trade lane map, charts
     report/          # Data Quality Report (Part B)
-    enquiries/       # Enquiry Tracker CRM (Part C) (not yet built)
+    enquiries/       # Enquiry Tracker CRM (Part C) - pipeline board and table view
   components/
     dashboard/       # KPI cards, charts, filters, trade lane map
     report/          # Issues table, date deep dive, impact summary
+    enquiries/       # Pipeline board, table, new/edit form
     layout/          # Navbar, shared layout components
   lib/
     cleaning/        # Data cleaning pipeline (10 issues, pure functions)
     supabase/        # client.ts (browser), server.ts (SSR with cookies)
     queries.ts       # Server-side Supabase query functions
+    enquiry-actions.ts # Browser-side enquiry reads and writes
     aggregations.ts  # Pure KPI/chart calculations (server and browser)
     filters.ts       # Dashboard filter types and filtering
     report-data.ts   # Report figures recalculated from data/dataset.xlsx (server only)
@@ -35,10 +37,11 @@ src/
 scripts/
   seed.ts            # Parses XLSX, runs cleaning pipeline, inserts into Supabase
   verify-cleaning.ts # Validates cleaning output numbers
+  seed-enquiries.ts  # Replaces enquiries with 15 samples
 data/
   dataset.xlsx       # Source dataset (NOT in public/ - keep it here)
 supabase/
-  migrations/        # 3 SQL files: shipments, enquiries, cleaning_log
+  migrations/        # shipments, enquiries, cleaning_log, enquiry stages/sources
 
 ## Commands
 
@@ -47,6 +50,7 @@ npm run build        # Production build (must pass before committing)
 npm run lint         # ESLint
 npx tsc --noEmit     # Type check
 npx tsx scripts/seed.ts           # Seed Supabase (needs SUPABASE_SERVICE_ROLE_KEY)
+npx tsx scripts/seed-enquiries.ts # Reset enquiries to sample data (deletes existing ones)
 npx tsx scripts/verify-cleaning.ts # Verify cleaning pipeline numbers
 
 ## Key Numbers (verify after any data change)
@@ -74,7 +78,8 @@ npx tsx scripts/verify-cleaning.ts # Verify cleaning pipeline numbers
 
 - Server Components by default. Use "use client" only when needed (interactivity, hooks).
 - The dashboard fetches all non-cancelled shipments once; dashboard-view.tsx filters them in the browser.
-- All data fetching through src/lib/queries.ts using the server Supabase client.
+- Server data fetching goes through src/lib/queries.ts using the server Supabase client. The enquiries page is the exception: it reads and writes from the browser through src/lib/enquiry-actions.ts.
+- Enquiry stages and sources are defined in types.ts and must match the CHECK constraints (migration 004).
 - Supabase returns max 1,000 rows per request - queries must paginate.
 - Indian number formatting: use formatIndianCurrency() from formatters.ts.
 - Cancelled shipments (status = 'Cancelled') excluded from all dashboard KPIs and charts.

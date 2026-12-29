@@ -179,8 +179,14 @@ export function Filters({
   /** Earliest and latest booking dates in the data. */
   dateRange: { min: string; max: string };
 }) {
-  const update = (changes: Partial<ShipmentFilters>) => onChange({ ...filters, ...changes });
-  const reversed = filters.from !== "" && filters.to !== "" && filters.from > filters.to;
+  // The pickers disable out-of-order days; this covers a reversed range arriving any other way.
+  const [endCleared, setEndCleared] = useState(false);
+  const update = (changes: Partial<ShipmentFilters>) => {
+    const next = { ...filters, ...changes };
+    const reversed = next.from !== "" && next.to !== "" && next.from > next.to;
+    setEndCleared(reversed);
+    onChange(reversed ? { ...next, to: "" } : next);
+  };
   const active = [
     filters.zones.length > 0,
     filters.branches.length > 0,
@@ -198,7 +204,7 @@ export function Filters({
         {active > 0 && (
           <>
             <Badge>{active} active</Badge>
-            <Button variant="ghost" size="sm" className="ml-auto" onClick={() => onChange(EMPTY_FILTERS)}>
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={() => update(EMPTY_FILTERS)}>
               <X aria-hidden />
               Clear all
             </Button>
@@ -244,16 +250,17 @@ export function Filters({
             id={`filter-${key}`}
             label={key === "from" ? "Booked from" : "Booked to"}
             value={filters[key]}
-            min={dateRange.min}
-            max={dateRange.max}
-            invalid={reversed}
+            // Each picker is bounded by the other, so the range cannot be reversed.
+            min={key === "to" && filters.from ? filters.from : dateRange.min}
+            max={key === "from" && filters.to ? filters.to : dateRange.max}
+            invalid={key === "to" && endCleared}
             onChange={(value) => update({ [key]: value })}
           />
         ))}
       </div>
-      {reversed && (
+      {endCleared && (
         <p role="alert" className="text-sm text-destructive">
-          The start date is after the end date.
+          The start date is after the end date, so the end date was cleared.
         </p>
       )}
     </Card>

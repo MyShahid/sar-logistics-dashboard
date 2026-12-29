@@ -3,7 +3,7 @@ import path from "node:path";
 import * as XLSX from "xlsx";
 import { cleanShipmentData, type RawShipmentRow } from "../src/lib/cleaning";
 
-const file = path.join(__dirname, "..", "public", "dataset.xlsx");
+const file = path.join(__dirname, "..", "data", "dataset.xlsx");
 const workbook = XLSX.read(readFileSync(file));
 const sheet = workbook.Sheets.shipments;
 if (!sheet) throw new Error('Sheet "shipments" not found');

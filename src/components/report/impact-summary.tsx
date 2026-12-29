@@ -1,3 +1,4 @@
+import { AlertTriangle, CheckCircle, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatIndianCurrency, formatNumber } from "@/lib/formatters";
 import type { ReportData } from "@/lib/report-data";
@@ -34,7 +35,10 @@ export function ImpactSummary({ data, affected }: {
         {stages.map((stage) => (
           <Card key={stage.label} className="gap-2 py-5">
             <CardHeader className="px-5">
-              <CardDescription>{stage.label}</CardDescription>
+              <CardDescription className="flex items-center gap-2">
+                <TrendingUp aria-hidden className="size-4 shrink-0 text-primary" />
+                {stage.label}
+              </CardDescription>
             </CardHeader>
             <CardContent className="px-5">
               <p className="text-3xl font-semibold tracking-tight tabular-nums">{formatIndianCurrency(stage.value)}</p>
@@ -55,7 +59,10 @@ export function ImpactSummary({ data, affected }: {
         {cards.map((card) => (
           <Card key={card.label} className="gap-2 py-5">
             <CardHeader className="px-5">
-              <CardDescription>{card.label}</CardDescription>
+              <CardDescription className="flex items-center gap-2">
+                <CheckCircle aria-hidden className="size-4 shrink-0 text-success" />
+                {card.label}
+              </CardDescription>
             </CardHeader>
             <CardContent className="px-5">
               <p className="text-3xl font-semibold tracking-tight tabular-nums">{card.value}</p>
@@ -65,9 +72,12 @@ export function ImpactSummary({ data, affected }: {
         ))}
       </div>
 
-      <Card className="border-l-4 border-l-primary py-5">
+      <Card className="border-l-4 border-l-warning py-5">
         <CardHeader className="px-5">
-          <CardTitle>Key insight</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <AlertTriangle aria-hidden className="size-4 text-warning" />
+            Key insight
+          </CardTitle>
         </CardHeader>
         <CardContent className="px-5">
           <p>

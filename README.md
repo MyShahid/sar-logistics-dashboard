@@ -91,7 +91,7 @@ Other commands: `npm run build`, `npm run lint`, `npx tsc --noEmit`, `npx tsx sc
 
 ## Deploying
 
-On Vercel, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. The service role key is not needed by the app. The report page reads `data/dataset.xlsx` at run time; `next.config.ts` already includes it in the deployment.
+On Vercel, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. The service role key is not needed by the app. The report page reads `data/dataset.xlsx` at run time; `next.config.ts` already includes it in the deployment. The dashboard and report are pre-rendered and refresh at most hourly, so redeploy (or wait) after re-seeding shipments. Set the function region to Mumbai (`bom1`) if your database is there.
 
 The app has no sign-in. Row level security makes shipments and the cleaning log read-only, but lets anyone who can reach the site add, change or delete enquiries.
 

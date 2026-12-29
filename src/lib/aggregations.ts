@@ -21,6 +21,7 @@ export type ShipmentRecord = Pick<
 export interface ShipmentKpis {
   totalShipments: number;
   totalRevenue: number;
+  totalCost: number;
   grossProfit: number;
   /** Gross profit as a percentage of revenue. */
   gpMargin: number;
@@ -43,6 +44,7 @@ export function calculateKpis(shipments: ShipmentRecord[]): ShipmentKpis {
   return {
     totalShipments,
     totalRevenue,
+    totalCost: costPaise / 100,
     grossProfit,
     gpMargin: totalRevenue === 0 ? 0 : (grossProfit / totalRevenue) * 100,
     avgRevenue: totalShipments === 0 ? 0 : totalRevenue / totalShipments,

@@ -1,9 +1,12 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { format, parseISO } from "date-fns";
+import { CalendarIcon, ChevronDown, Filter, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -91,7 +94,7 @@ function SingleSelect<T extends string>({
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Select value={value} onValueChange={(next) => onChange(next as T)}>
-        <SelectTrigger id={id} className="w-full">
+        <SelectTrigger id={id} className="w-full bg-card">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -102,6 +105,66 @@ function SingleSelect<T extends string>({
           ))}
         </SelectContent>
       </Select>
+    </div>
+  );
+}
+
+/** A popover calendar. `value`, `min` and `max` are "YYYY-MM-DD" or empty. */
+function DatePicker({
+  id,
+  label,
+  value,
+  min,
+  max,
+  invalid,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  min: string;
+  max: string;
+  invalid: boolean;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const selected = value ? parseISO(value) : undefined;
+  const first = min ? parseISO(min) : undefined;
+  const last = max ? parseISO(max) : undefined;
+  const text = selected ? format(selected, "d MMM yyyy") : "Any date";
+
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            id={id}
+            variant="outline"
+            aria-label={`${label}: ${text}`}
+            aria-invalid={invalid}
+            className="w-full justify-between font-normal"
+          >
+            <span className="truncate">{text}</span>
+            <CalendarIcon className="opacity-50" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto p-0">
+          <Calendar
+            mode="single"
+            autoFocus
+            selected={selected}
+            defaultMonth={selected ?? first}
+            startMonth={first}
+            endMonth={last}
+            disabled={[...(first ? [{ before: first }] : []), ...(last ? [{ after: last }] : [])]}
+            onSelect={(date) => {
+              onChange(date ? format(date, "yyyy-MM-dd") : "");
+              setOpen(false);
+            }}
+          />
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }
@@ -118,10 +181,31 @@ export function Filters({
 }) {
   const update = (changes: Partial<ShipmentFilters>) => onChange({ ...filters, ...changes });
   const reversed = filters.from !== "" && filters.to !== "" && filters.from > filters.to;
+  const active = [
+    filters.zones.length > 0,
+    filters.branches.length > 0,
+    filters.mode !== "All",
+    filters.direction !== "All",
+    filters.from !== "",
+    filters.to !== "",
+  ].filter(Boolean).length;
 
   return (
-    <Card className="gap-2 p-4">
-      <div role="group" aria-label="Filters" className="grid grid-cols-2 items-end gap-3 md:grid-cols-4 xl:grid-cols-7">
+    <Card className="gap-3 p-4">
+      <div className="flex min-h-8 items-center gap-2">
+        <Filter aria-hidden className="size-4 text-primary" />
+        <h2 className="text-sm font-semibold">Filters</h2>
+        {active > 0 && (
+          <>
+            <Badge>{active} active</Badge>
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={() => onChange(EMPTY_FILTERS)}>
+              <X aria-hidden />
+              Clear all
+            </Button>
+          </>
+        )}
+      </div>
+      <div role="group" aria-label="Filters" className="grid grid-cols-2 items-end gap-3 md:grid-cols-3 xl:grid-cols-6">
         <MultiSelect
           id="filter-zone"
           label="Zone"
@@ -155,22 +239,17 @@ export function Filters({
           onChange={(direction) => update({ direction })}
         />
         {(["from", "to"] as const).map((key) => (
-          <div key={key} className="grid gap-1.5">
-            <Label htmlFor={`filter-${key}`}>{key === "from" ? "Booked from" : "Booked to"}</Label>
-            <Input
-              id={`filter-${key}`}
-              type="date"
-              min={dateRange.min}
-              max={dateRange.max}
-              value={filters[key]}
-              aria-invalid={reversed}
-              onChange={(event) => update({ [key]: event.target.value })}
-            />
-          </div>
+          <DatePicker
+            key={key}
+            id={`filter-${key}`}
+            label={key === "from" ? "Booked from" : "Booked to"}
+            value={filters[key]}
+            min={dateRange.min}
+            max={dateRange.max}
+            invalid={reversed}
+            onChange={(value) => update({ [key]: value })}
+          />
         ))}
-        <Button variant="secondary" onClick={() => onChange(EMPTY_FILTERS)}>
-          Reset
-        </Button>
       </div>
       {reversed && (
         <p role="alert" className="text-sm text-destructive">

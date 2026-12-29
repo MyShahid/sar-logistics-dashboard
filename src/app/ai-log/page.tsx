@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AlertTriangle, MessageSquare } from "lucide-react";
+import { PageHeader, PageMain } from "@/components/layout/page-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "AI Log | SAR Logistics Dashboard" };
@@ -17,56 +19,74 @@ const MISTAKES = [
   "The initial cancelled shipment count was 105. Claude had only counted cancelled jobs with zero revenue. A recount found 115 cancelled shipments — 10 had non-zero revenue/cost amounts that needed to be excluded from KPI calculations.",
 ];
 
-function NumberedCards({ label, items }: { label: string; items: string[] }) {
+const TONES = {
+  prompt: { icon: MessageSquare, border: "border-l-primary", circle: "bg-primary text-white", text: "text-primary" },
+  mistake: { icon: AlertTriangle, border: "border-l-warning", circle: "bg-warning text-foreground", text: "text-amber-700" },
+};
+
+function LogSection({
+  id,
+  eyebrow,
+  title,
+  label,
+  tone,
+  items,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  label: string;
+  tone: keyof typeof TONES;
+  items: string[];
+}) {
+  const { icon: Icon, border, circle, text: color } = TONES[tone];
+
   return (
-    <ol className="space-y-4">
-      {items.map((text, index) => (
-        <li key={text}>
-          <Card className="gap-2 py-5">
-            <CardHeader className="px-5">
-              <CardTitle className="flex items-center gap-3">
-                <span
-                  aria-hidden
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground"
-                >
-                  {index + 1}
-                </span>
-                <h3>
-                  {label} {index + 1}
-                </h3>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="px-5 leading-relaxed break-words">{text}</CardContent>
-          </Card>
-        </li>
-      ))}
-    </ol>
+    <section aria-labelledby={id} className="space-y-4">
+      <div>
+        <p className={`text-xs font-semibold tracking-wide uppercase ${color}`}>{eyebrow}</p>
+        <h2 id={id} className="flex items-center gap-2 text-xl font-semibold">
+          <Icon aria-hidden className={`size-5 ${color}`} />
+          {title}
+        </h2>
+      </div>
+      <ol className="space-y-4">
+        {items.map((text, index) => (
+          <li key={text}>
+            <Card className={`gap-2 border-l-4 py-5 ${border}`}>
+              <CardHeader className="px-5">
+                <CardTitle className="flex items-center gap-3">
+                  <span
+                    aria-hidden
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-full text-sm ${circle}`}
+                  >
+                    {index + 1}
+                  </span>
+                  <h3>
+                    {label} {index + 1}
+                  </h3>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-5 leading-relaxed break-words">{text}</CardContent>
+            </Card>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
 export default function AiLogPage() {
   return (
     <>
-      <header className="w-full border-b bg-card">
-        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
-          <h1 className="text-2xl font-bold tracking-tight">AI Log</h1>
-          <p className="text-sm text-muted-foreground">
-            Prompts given to the AI while building this project, and mistakes it made that were
-            caught and corrected
-          </p>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-3xl space-y-10 px-4 py-6 sm:px-6">
-        <section aria-labelledby="prompts" className="space-y-4">
-          <h2 id="prompts" className="text-xl font-semibold">Prompts used</h2>
-          <NumberedCards label="Prompt" items={PROMPTS} />
-        </section>
-        <section aria-labelledby="mistakes" className="space-y-4">
-          <h2 id="mistakes" className="text-xl font-semibold">AI mistakes caught</h2>
-          <NumberedCards label="Mistake" items={MISTAKES} />
-        </section>
-      </main>
+      <PageHeader
+        title="AI Log"
+        description="Prompts given to the AI while building this project, and mistakes it made that were caught and corrected"
+      />
+      <PageMain className="space-y-10">
+        <LogSection id="prompts" eyebrow="What I asked" title="Prompts used" label="Prompt" tone="prompt" items={PROMPTS} />
+        <LogSection id="mistakes" eyebrow="What went wrong" title="AI mistakes caught" label="Mistake" tone="mistake" items={MISTAKES} />
+      </PageMain>
     </>
   );
 }

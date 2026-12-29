@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { format, parseISO } from "date-fns";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatIndianCurrency } from "@/lib/formatters";
@@ -11,22 +12,25 @@ import { ENQUIRY_STAGES, type Enquiry } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { STAGE_BADGE_CLASSES } from "./stage-styles";
 
+// The first `KEY_COLUMNS` show by default; the rest sit behind a toggle.
 const COLUMNS = [
-  { key: "date", label: "Date" },
   { key: "customer_name", label: "Customer" },
-  { key: "contact_email", label: "Email" },
+  { key: "contact_email", label: "Contact" },
+  { key: "stage", label: "Stage" },
   { key: "source", label: "Source" },
+  { key: "estimated_value", label: "Est. value" },
+  { key: "salesperson", label: "Salesperson" },
+  { key: "date", label: "Date" },
   { key: "mode", label: "Mode" },
   { key: "origin", label: "Origin" },
   { key: "destination", label: "Destination" },
   { key: "cargo_type", label: "Cargo" },
-  { key: "estimated_value", label: "Est. value" },
-  { key: "stage", label: "Stage" },
-  { key: "salesperson", label: "Salesperson" },
   { key: "notes", label: "Notes" },
   { key: "created_at", label: "Created" },
   { key: "updated_at", label: "Updated" },
 ] as const;
+
+const KEY_COLUMNS = 6;
 
 type SortKey = (typeof COLUMNS)[number]["key"];
 type Sort = { key: SortKey; ascending: boolean };
@@ -80,14 +84,28 @@ export function EnquiriesTable({
 }) {
   // null keeps the fetched order: newest first.
   const [sort, setSort] = useState<Sort | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const rows = sort ? [...enquiries].sort((a, b) => compare(a, b, sort)) : enquiries;
+  const columns = showAll ? COLUMNS : COLUMNS.slice(0, KEY_COLUMNS);
+
+  function toggleColumns() {
+    // Don't leave the table ordered by a column that is no longer visible.
+    if (showAll && sort && !COLUMNS.slice(0, KEY_COLUMNS).some(({ key }) => key === sort.key)) setSort(null);
+    setShowAll(!showAll);
+  }
 
   return (
-    <Card className="min-w-0 p-2">
+    <Card className="min-w-0 gap-1 p-2">
+      <div className="flex justify-end">
+        <Button variant="ghost" size="sm" aria-pressed={showAll} onClick={toggleColumns}>
+          <Columns3 aria-hidden />
+          {showAll ? "Show key columns" : "Show all columns"}
+        </Button>
+      </div>
       <Table>
         <TableHeader>
           <TableRow>
-            {COLUMNS.map(({ key, label }) => {
+            {columns.map(({ key, label }) => {
               const active = sort?.key === key;
               const Icon = !active ? ArrowUpDown : sort.ascending ? ArrowUp : ArrowDown;
               return (
@@ -123,14 +141,14 @@ export function EnquiriesTable({
                 }
               }}
             >
-              {COLUMNS.map(({ key }) => (
+              {columns.map(({ key }) => (
                 <TableCell key={key}>{cell(enquiry, key)}</TableCell>
               ))}
             </TableRow>
           ))}
           {rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={COLUMNS.length} className="py-8 text-muted-foreground">
+              <TableCell colSpan={columns.length} className="py-8 text-muted-foreground">
                 No enquiries yet.
               </TableCell>
             </TableRow>

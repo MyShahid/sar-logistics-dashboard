@@ -24,12 +24,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} bg-muted/30 antialiased`}
-      >
+    // next/script and scroll restoration need to know scrolling is smooth.
+    <html lang="en" data-scroll-behavior="smooth">
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <Navbar />
-        {children}
+        {/* Clears the fixed sidebar on desktop. */}
+        <div className="lg:pl-64">{children}</div>
       </body>
     </html>
   );

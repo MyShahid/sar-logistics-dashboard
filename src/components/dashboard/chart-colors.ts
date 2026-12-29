@@ -1,13 +1,13 @@
 import type { Zone } from "@/lib/aggregations";
 
-// Checked for color-blind separation and contrast on a white card. Zone charts
-// also name the zone in text, so color is never the only cue.
+// The palette lives in globals.css. Zone charts also name the zone in text, so
+// color is never the only cue.
 export const ZONE_COLORS: Record<Zone, string> = {
-  West: "#2a78d6",
-  North: "#007a5a",
-  South: "#eb6834",
-  East: "#4a3aa7",
+  West: "var(--chart-1)",
+  North: "var(--chart-2)",
+  South: "var(--chart-3)",
+  East: "var(--chart-4)",
 };
 
-export const MODE_COLORS = { Sea: "#2a78d6", Air: "#eb6834" } as const;
-export const DIRECTION_COLORS = { Import: "#4a3aa7", Export: "#eda100" } as const;
+export const MODE_COLORS = { Sea: "var(--chart-1)", Air: "var(--chart-2)" } as const;
+export const DIRECTION_COLORS = { Import: "var(--chart-3)", Export: "var(--chart-4)" } as const;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Pie, PieChart } from "recharts";
+import { Label, Pie, PieChart } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { formatNumber, formatPercent } from "@/lib/formatters";
 import type { ModeDirectionSplit as Split, SplitSlice } from "@/lib/aggregations";
@@ -17,6 +17,7 @@ function Donut({
   colors: Record<string, string>;
 }) {
   const slices = data.map((slice) => ({ ...slice, fill: colors[slice.name] }));
+  const total = data.reduce((sum, slice) => sum + slice.count, 0);
 
   return (
     <div>
@@ -37,7 +38,23 @@ function Donut({
               />
             }
           />
-          <Pie data={slices} dataKey="count" nameKey="name" innerRadius="60%" stroke="var(--card)" strokeWidth={2} />
+          <Pie data={slices} dataKey="count" nameKey="name" innerRadius="60%" stroke="var(--card)" strokeWidth={2}>
+            <Label
+              content={({ viewBox }) => {
+                const { cx, cy } = viewBox as { cx: number; cy: number };
+                return (
+                  <text x={cx} y={cy} textAnchor="middle">
+                    <tspan x={cx} dy="0" className="fill-foreground text-2xl font-bold">
+                      {formatNumber(total)}
+                    </tspan>
+                    <tspan x={cx} dy="1.4em" className="fill-muted-foreground text-xs">
+                      shipments
+                    </tspan>
+                  </text>
+                );
+              }}
+            />
+          </Pie>
         </PieChart>
       </ChartContainer>
       <ul className="space-y-1 text-sm">

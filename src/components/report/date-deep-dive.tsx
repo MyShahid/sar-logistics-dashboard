@@ -44,11 +44,21 @@ export function DateDeepDive({ data, dateRows, dateOrder }: {
         <CardTitle className="text-xl">
           <h2>Deep dive: the date format ambiguity</h2>
         </CardTitle>
-        <CardDescription>
-          {formatNumber(swapped)} dates corrected in {formatNumber(dateRows)} rows
-        </CardDescription>
+        <CardDescription>How swapped days and months were found and corrected</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6 leading-relaxed">
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            { label: "Rows corrected", value: dateRows, tone: "border-primary/30 bg-primary/5" },
+            { label: "Dates fixed", value: swapped, tone: "border-success/30 bg-success/5" },
+            { label: "Ambiguous dates", value: bothPlausible, tone: "border-warning/40 bg-warning/10" },
+          ].map((stat) => (
+            <div key={stat.label} className={`flex flex-col-reverse rounded-lg border p-4 ${stat.tone}`}>
+              <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+              <dd className="text-4xl font-bold tracking-tight tabular-nums">{formatNumber(stat.value)}</dd>
+            </div>
+          ))}
+        </dl>
         <section className="space-y-3">
           <h3 className="font-semibold">The problem</h3>
           <p>

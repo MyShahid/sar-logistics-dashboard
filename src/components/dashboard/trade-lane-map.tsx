@@ -83,7 +83,7 @@ function Lanes({ flows, show, hide }: { flows: TradeFlow[]; show: Show; hide: ()
               fill="none"
               stroke={MODE_COLORS[flow.mode]}
               strokeWidth={width(flow.count)}
-              strokeOpacity={active === null ? 0.45 : active === key ? 1 : 0.15}
+              strokeOpacity={active === null ? 0.6 : active === key ? 1 : 0.15}
               strokeLinecap="round"
               data-lane={key}
             />
@@ -107,7 +107,7 @@ function Lanes({ flows, show, hide }: { flows: TradeFlow[]; show: Show; hide: ()
             tabIndex={0}
             role="img"
             aria-label={lines.join("; ")}
-            className="fill-foreground stroke-card focus-visible:stroke-ring"
+            className="fill-white stroke-(--map-ocean) focus-visible:stroke-ring"
             strokeWidth={1}
             onMouseMove={(event) => show(event, lines)}
             onMouseLeave={hide}
@@ -149,7 +149,7 @@ export function TradeLaneMap({ flows }: { flows: TradeFlow[] }) {
       </ul>
 
       {/* On narrow screens the map keeps a readable size and scrolls sideways. */}
-      <div ref={centreOnIndia} className="overflow-x-auto">
+      <div ref={centreOnIndia} className="overflow-x-auto rounded-lg bg-(--map-ocean)">
         <div data-map className="relative min-w-[36rem]">
           <ComposableMap
             width={960}
@@ -167,7 +167,7 @@ export function TradeLaneMap({ flows }: { flows: TradeFlow[] }) {
                     key={geography.rsmKey}
                     geography={geography}
                     tabIndex={-1}
-                    className="fill-muted stroke-border outline-none"
+                    className="fill-(--map-land) stroke-(--map-land) outline-none"
                   />
                 ))
               }

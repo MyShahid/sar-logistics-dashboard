@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { EnquiriesTable } from "@/components/enquiries/enquiries-table";
 import { EnquiryForm } from "@/components/enquiries/enquiry-form";
 import { PipelineBoard } from "@/components/enquiries/pipeline-board";
+import { PageHeader, PageMain } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { fetchEnquiries, updateEnquiryStage } from "@/lib/enquiry-actions";
@@ -93,35 +94,29 @@ export default function EnquiriesPage() {
 
   return (
     <>
-      <header className="w-full border-b bg-card">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-6">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Enquiry Tracker</h1>
-            <p className="text-sm text-muted-foreground">Freight enquiries through the sales pipeline</p>
+      <PageHeader title="Enquiry Tracker" description="Freight enquiries through the sales pipeline">
+        <div className="flex flex-wrap gap-3">
+          <div role="group" aria-label="View" className="flex rounded-lg border p-0.5">
+            {VIEWS.map(({ id, label }) => (
+              <Button
+                key={id}
+                size="sm"
+                variant={view === id ? "secondary" : "ghost"}
+                aria-pressed={view === id}
+                onClick={() => setView(id)}
+              >
+                {label}
+              </Button>
+            ))}
           </div>
-          <div className="flex flex-wrap gap-3">
-            <div role="group" aria-label="View" className="flex rounded-lg border p-0.5">
-              {VIEWS.map(({ id, label }) => (
-                <Button
-                  key={id}
-                  size="sm"
-                  variant={view === id ? "secondary" : "ghost"}
-                  aria-pressed={view === id}
-                  onClick={() => setView(id)}
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-            <Button onClick={() => openForm(null)}>
-              <Plus aria-hidden />
-              New Enquiry
-            </Button>
-          </div>
+          <Button onClick={() => openForm(null)}>
+            <Plus aria-hidden />
+            New Enquiry
+          </Button>
         </div>
-      </header>
+      </PageHeader>
 
-      <main className="mx-auto max-w-7xl space-y-3 px-4 py-6 sm:px-6">
+      <PageMain className="space-y-3">
         {loadError && (
           <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">
             Could not load enquiries: {loadError}
@@ -137,7 +132,7 @@ export default function EnquiriesPage() {
         ) : (
           <EnquiriesTable enquiries={enquiries} onOpen={openForm} />
         )}
-      </main>
+      </PageMain>
 
       <EnquiryForm
         key={form.session}
@@ -147,7 +142,7 @@ export default function EnquiriesPage() {
         onSaved={() => void load()}
         onCloseAutoFocus={restoreFocus}
       />
-      <Toaster richColors />
+      <Toaster richColors theme="light" />
     </>
   );
 }

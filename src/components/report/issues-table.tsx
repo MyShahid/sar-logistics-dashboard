@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatNumber } from "@/lib/formatters";
 import type { CleaningAction, CleaningLogEntry, Severity } from "@/lib/types";
@@ -88,42 +87,56 @@ function ExampleTable({ title, example }: { title: string; example: Example }) {
 function IssueRow({ entry }: { entry: CleaningLogEntry }) {
   const [open, setOpen] = useState(false);
 
+  const detailsId = `issue-${entry.issue_number}-details`;
+
   return (
-    <Collapsible asChild open={open} onOpenChange={setOpen}>
-      <TableBody className="border-b">
-        <TableRow className="cursor-pointer" onClick={() => setOpen(!open)}>
-          <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">{entry.issue_number}</TableCell>
-          <TableCell className="whitespace-normal">
-            {/* The button makes the row operable from the keyboard. */}
-            <CollapsibleTrigger asChild>
-              <button type="button" className="flex items-center gap-2 text-left font-medium" onClick={(e) => e.stopPropagation()}>
-                <ChevronRight className={cn("size-4 shrink-0 transition-transform", open && "rotate-90")} />
-                {entry.issue_title}
-              </button>
-            </CollapsibleTrigger>
-          </TableCell>
-          <TableCell>
-            <Badge variant="outline" className={SEVERITY_STYLES[entry.severity]}>
-              {entry.severity}
-            </Badge>
-          </TableCell>
-          <TableCell className="text-right tabular-nums">{formatNumber(entry.rows_affected)}</TableCell>
-          <TableCell className="hidden sm:table-cell">{ACTION_LABELS[entry.action_taken]}</TableCell>
-        </TableRow>
-        <CollapsibleContent asChild>
-          <TableRow className="bg-muted/40 hover:bg-muted/40">
-            <TableCell colSpan={5} className="max-w-0 whitespace-normal">
-              <div className="space-y-4 py-2 sm:px-2">
+    <TableBody className="border-b">
+      <TableRow className="cursor-pointer" onClick={() => setOpen(!open)}>
+        <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">{entry.issue_number}</TableCell>
+        <TableCell className="whitespace-normal">
+          {/* The button makes the row operable from the keyboard. */}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={detailsId}
+            className="flex items-center gap-2 rounded-sm text-left font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            onClick={(event) => {
+              event.stopPropagation();
+              setOpen(!open);
+            }}
+          >
+            <ChevronRight className={cn("size-4 shrink-0 transition-transform duration-200", open && "rotate-90")} />
+            {entry.issue_title}
+          </button>
+        </TableCell>
+        <TableCell>
+          <Badge variant="outline" className={SEVERITY_STYLES[entry.severity]}>
+            {entry.severity}
+          </Badge>
+        </TableCell>
+        <TableCell className="text-right tabular-nums">{formatNumber(entry.rows_affected)}</TableCell>
+        <TableCell className="hidden sm:table-cell">{ACTION_LABELS[entry.action_taken]}</TableCell>
+      </TableRow>
+      <TableRow className="border-0 hover:bg-transparent">
+        <TableCell colSpan={5} className="max-w-0 p-0 whitespace-normal">
+          {/* Animating the grid row from 0fr to 1fr slides the details open. */}
+          <div
+            id={detailsId}
+            inert={!open}
+            className={cn("grid transition-all duration-200", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}
+          >
+            <div className="overflow-hidden">
+              <div className="space-y-4 bg-muted/60 px-2 py-4 sm:px-4">
                 <p className="text-sm font-medium sm:hidden">{ACTION_LABELS[entry.action_taken]}</p>
                 <p className="text-sm break-words">{entry.description}</p>
                 <ExampleTable title="Before" example={(entry.before_example ?? {}) as Example} />
                 <ExampleTable title="After" example={(entry.after_example ?? {}) as Example} />
               </div>
-            </TableCell>
-          </TableRow>
-        </CollapsibleContent>
-      </TableBody>
-    </Collapsible>
+            </div>
+          </div>
+        </TableCell>
+      </TableRow>
+    </TableBody>
   );
 }
 

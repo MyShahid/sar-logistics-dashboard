@@ -14,7 +14,7 @@ export function ChartCard({
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>
+        <CardTitle className="text-base">
           <h2>{title}</h2>
         </CardTitle>
         <CardDescription>{description}</CardDescription>

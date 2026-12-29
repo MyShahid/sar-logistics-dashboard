@@ -20,6 +20,9 @@ const config = {
 } satisfies ChartConfig;
 
 export function RevenueByMonth({ data }: { data: MonthRevenue[] }) {
+  // Only the top segment of a stack is rounded, which is Sea when there is no Air.
+  const hasAir = data.some((row) => row.Air > 0);
+
   return (
     <ChartCard title="Revenue by Month" description="By booking date, split by mode (₹ Cr)">
       <ChartContainer config={config} className="aspect-auto h-80 w-full">
@@ -47,7 +50,7 @@ export function RevenueByMonth({ data }: { data: MonthRevenue[] }) {
           />
           <ChartLegend content={<ChartLegendContent />} />
           {/* The white stroke leaves a gap between stacked segments. */}
-          <Bar dataKey="Sea" stackId="mode" fill="var(--color-Sea)" stroke="var(--card)" strokeWidth={2} maxBarSize={72} />
+          <Bar dataKey="Sea" stackId="mode" fill="var(--color-Sea)" stroke="var(--card)" strokeWidth={2} maxBarSize={72} radius={hasAir ? 0 : [4, 4, 0, 0]} />
           <Bar dataKey="Air" stackId="mode" fill="var(--color-Air)" stroke="var(--card)" strokeWidth={2} maxBarSize={72} radius={[4, 4, 0, 0]} />
         </BarChart>
       </ChartContainer>

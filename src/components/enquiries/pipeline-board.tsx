@@ -15,15 +15,13 @@ function CardBody({ enquiry }: { enquiry: Enquiry }) {
       <p className="text-sm text-muted-foreground">
         {enquiry.origin} → {enquiry.destination}
       </p>
+      <p className="text-lg font-bold tabular-nums">{formatIndianCurrency(enquiry.estimated_value ?? 0)}</p>
       <div className="flex items-center justify-between gap-2">
         <Badge variant="outline">{enquiry.mode}</Badge>
-        <span className="text-sm font-semibold tabular-nums">
-          {formatIndianCurrency(enquiry.estimated_value ?? 0)}
-        </span>
+        <time dateTime={enquiry.date} className="text-xs text-muted-foreground">
+          {format(parseISO(enquiry.date), "d MMM yyyy")}
+        </time>
       </div>
-      <time dateTime={enquiry.date} className="text-xs text-muted-foreground">
-        {format(parseISO(enquiry.date), "d MMM yyyy")}
-      </time>
     </>
   );
 }
@@ -61,7 +59,7 @@ export function PipelineBoard({
               key={stage}
               aria-label={stage}
               className={cn(
-                "flex w-64 shrink-0 flex-col rounded-lg border lg:w-auto lg:min-w-0 lg:flex-1",
+                "flex w-64 shrink-0 flex-col rounded-lg border border-t-4 xl:w-auto xl:min-w-0 xl:flex-1",
                 STAGE_COLUMN_CLASSES[stage],
               )}
             >
@@ -100,7 +98,7 @@ export function PipelineBoard({
                               }
                             }}
                             className={cn(
-                              "mb-2 space-y-1.5 rounded-md border bg-card p-3 shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                              "mb-2 space-y-1.5 rounded-md border bg-card p-3 shadow-xs transition-shadow duration-200 outline-none hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50",
                               dragSnapshot.isDragging && "shadow-lg",
                             )}
                           >
@@ -109,6 +107,11 @@ export function PipelineBoard({
                         )}
                       </Draggable>
                     ))}
+                    {cards.length === 0 && !snapshot.isDraggingOver && (
+                      <p className="rounded-md border border-dashed border-slate-400 px-3 py-8 text-center text-sm text-muted-foreground">
+                        No enquiries
+                      </p>
+                    )}
                     {provided.placeholder}
                   </div>
                 )}

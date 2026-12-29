@@ -5,7 +5,7 @@ Freight forwarding analytics dashboard for SAR Transport. Take-home assignment f
 ## Stack
 
 - Next.js 15 (App Router) + TypeScript + Tailwind CSS v4
-- shadcn/ui (new-york style, slate theme) + Recharts (via shadcn chart)
+- shadcn/ui (new-york style, custom light theme in globals.css) + Recharts (via shadcn chart)
 - Supabase (Postgres + RLS) for persistence
 - react-simple-maps for trade lane visualization
 - @hello-pangea/dnd for CRM drag-and-drop
@@ -15,7 +15,7 @@ Freight forwarding analytics dashboard for SAR Transport. Take-home assignment f
 
 src/
   app/              # Next.js App Router pages (server components by default)
-    page.tsx         # Dashboard - KPIs, filters, trade lane map, charts
+    (dashboard)/     # Dashboard (/) - KPIs, filters, trade lane map, charts, loading skeleton
     report/          # Data Quality Report (Part B)
     enquiries/       # Enquiry Tracker CRM (Part C) - pipeline board and table view
     ai-log/          # AI prompts and caught mistakes (static)
@@ -23,10 +23,10 @@ src/
     dashboard/       # KPI cards, charts, filters, trade lane map
     report/          # Issues table, date deep dive, impact summary
     enquiries/       # Pipeline board, table, new/edit form
-    layout/          # Navbar, shared layout components
+    layout/          # Sidebar navigation, page header and width
   lib/
     cleaning/        # Data cleaning pipeline (10 issues, pure functions)
-    supabase/        # client.ts (browser), server.ts (SSR with cookies)
+    supabase/        # client.ts (browser), public.ts (cookie-free server reads)
     queries.ts       # Server-side Supabase query functions
     enquiry-actions.ts # Browser-side enquiry reads and writes
     aggregations.ts  # Pure KPI/chart calculations (server and browser)
@@ -79,7 +79,9 @@ npx tsx scripts/verify-cleaning.ts # Verify cleaning pipeline numbers
 
 - Server Components by default. Use "use client" only when needed (interactivity, hooks).
 - The dashboard fetches all non-cancelled shipments once; dashboard-view.tsx filters them in the browser.
-- Server data fetching goes through src/lib/queries.ts using the server Supabase client. The enquiries page is the exception: it reads and writes from the browser through src/lib/enquiry-actions.ts.
+- Server data fetching goes through src/lib/queries.ts using the cookie-free public client, so / and /report are pre-rendered and revalidate hourly. After re-seeding, redeploy or wait an hour.
+- Colors come from CSS variables in globals.css (including --chart-1 to --chart-6); don't hard-code hex in components.
+- Every page uses PageHeader and PageMain from components/layout/page-shell.tsx. The enquiries page is the exception: it reads and writes from the browser through src/lib/enquiry-actions.ts.
 - Enquiry stages and sources are defined in types.ts and must match the CHECK constraints (migration 004).
 - Supabase returns max 1,000 rows per request - queries must paginate.
 - Indian number formatting: use formatIndianCurrency() from formatters.ts.

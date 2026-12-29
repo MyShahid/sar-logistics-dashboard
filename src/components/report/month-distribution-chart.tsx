@@ -12,8 +12,8 @@ import {
 import type { ReportData } from "@/lib/report-data";
 
 const config = {
-  stored: { label: "As stored in the file", color: "#eb6834" },
-  corrected: { label: "After the fix", color: "#2a78d6" },
+  stored: { label: "As stored in the file", color: "var(--chart-2)" },
+  corrected: { label: "After the fix", color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
 export function MonthDistributionChart({ data }: { data: ReportData["months"] }) {
@@ -29,8 +29,8 @@ export function MonthDistributionChart({ data }: { data: ReportData["months"] })
           <YAxis width={36} tickLine={false} axisLine={false} />
           <ChartTooltip content={<ChartTooltipContent />} />
           <ChartLegend content={<ChartLegendContent />} />
-          <Bar dataKey="stored" fill="var(--color-stored)" radius={[3, 3, 0, 0]} />
-          <Bar dataKey="corrected" fill="var(--color-corrected)" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="stored" fill="var(--color-stored)" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="corrected" fill="var(--color-corrected)" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ChartContainer>
       <details className="mt-2 text-sm">

@@ -7,7 +7,7 @@ import land from "world-atlas/land-110m.json";
 import type { TradeFlow } from "@/lib/aggregations";
 import type { ShipmentFilters } from "@/lib/filters";
 import { PORT_COORDINATES } from "@/lib/constants";
-import { formatIndianCurrency, formatNumber } from "@/lib/formatters";
+import { formatCrore, formatIndianCurrency, formatNumber } from "@/lib/formatters";
 import { ChartCard } from "./chart-card";
 import { MODE_COLORS } from "./chart-colors";
 
@@ -18,6 +18,7 @@ const MIN_WIDTH = 1;
 const MAX_WIDTH = 5;
 /** Ports closer than this (in map units) share a tooltip, as their dots overlap. */
 const NEARBY = 6;
+const TABLE_ROWS = 15;
 
 type Show = (event: React.MouseEvent | React.FocusEvent, lines: string[]) => void;
 
@@ -121,6 +122,69 @@ function Lanes({ flows, show, hide }: { flows: TradeFlow[]; show: Show; hide: ()
   );
 }
 
+/** Ranks the busiest lanes; the rest are summed into one row so the totals cover every lane. */
+function LaneTable({ flows }: { flows: TradeFlow[] }) {
+  const top = flows.slice(0, TABLE_ROWS);
+  const rest = flows.slice(TABLE_ROWS);
+  const sum = (lanes: TradeFlow[]) => ({
+    count: lanes.reduce((total, lane) => total + lane.count, 0),
+    // Sum in paise to avoid floating-point drift.
+    revenue: lanes.reduce((total, lane) => total + Math.round(lane.revenue * 100), 0) / 100,
+  });
+  const other = sum(rest);
+  const all = sum(flows);
+  const row = "border-b transition-colors hover:bg-muted/50";
+  const text = "px-2 py-1.5 text-left";
+  const number = "px-2 py-1.5 text-right";
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="mt-2 w-full max-w-xl tabular-nums">
+        <thead className="text-muted-foreground">
+          <tr className="border-b">
+            <th scope="col" className={`${text} font-medium`}>Rank</th>
+            <th scope="col" className={`${text} font-medium`}>Lane</th>
+            <th scope="col" className={`${text} font-medium`}>Mode</th>
+            <th scope="col" className={`${number} font-medium`}>Shipments</th>
+            <th scope="col" className={`${number} font-medium`}>Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {top.map((flow, index) => (
+            <tr key={`${flow.origin}-${flow.destination}-${flow.mode}`} className={row}>
+              <td className={`${text} text-muted-foreground`}>#{index + 1}</td>
+              <th scope="row" className={`${text} font-normal whitespace-nowrap`}>
+                {flow.origin} → {flow.destination}
+              </th>
+              <td className={text}>{flow.mode}</td>
+              <td className={number}>{formatNumber(flow.count)}</td>
+              <td className={`${number} whitespace-nowrap`}>{formatCrore(flow.revenue)}</td>
+            </tr>
+          ))}
+          {rest.length > 0 && (
+            <tr className={`${row} text-muted-foreground`}>
+              <td className={text} />
+              <th scope="row" colSpan={2} className={`${text} font-normal`}>
+                Other lanes ({formatNumber(rest.length)})
+              </th>
+              <td className={number}>{formatNumber(other.count)}</td>
+              <td className={`${number} whitespace-nowrap`}>{formatCrore(other.revenue)}</td>
+            </tr>
+          )}
+        </tbody>
+        <tfoot className="font-bold">
+          <tr className="transition-colors hover:bg-muted/50">
+            <td className={text} />
+            <th scope="row" colSpan={2} className={text}>Total</th>
+            <td className={number}>{formatNumber(all.count)}</td>
+            <td className={`${number} whitespace-nowrap`}>{formatCrore(all.revenue)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}
+
 /** Starts a scrolled map on the India side, where the lanes meet. Defined here so it runs once. */
 function centreOnIndia(element: HTMLDivElement | null) {
   if (element) element.scrollLeft = element.scrollWidth * 0.66 - element.clientWidth / 2;
@@ -208,28 +272,7 @@ export function TradeLaneMap({ flows, mode }: {
 
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-muted-foreground">View busiest lanes as table</summary>
-        <table className="mt-2 w-full max-w-xl text-right tabular-nums">
-          <thead className="text-muted-foreground">
-            <tr>
-              <th scope="col" className="text-left font-medium">Lane</th>
-              <th scope="col" className="font-medium">Mode</th>
-              <th scope="col" className="font-medium">Shipments</th>
-              <th scope="col" className="font-medium">Revenue</th>
-            </tr>
-          </thead>
-          <tbody>
-            {flows.slice(0, 15).map((flow) => (
-              <tr key={`${flow.origin}-${flow.destination}-${flow.mode}`}>
-                <th scope="row" className="text-left font-normal">
-                  {flow.origin} → {flow.destination}
-                </th>
-                <td>{flow.mode}</td>
-                <td>{formatNumber(flow.count)}</td>
-                <td>{formatIndianCurrency(flow.revenue)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <LaneTable flows={flows} />
       </details>
     </ChartCard>
   );

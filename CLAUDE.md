@@ -7,7 +7,6 @@ Freight forwarding analytics dashboard for SAR Transport. Take-home assignment f
 - Next.js 15 (App Router) + TypeScript + Tailwind CSS v4
 - shadcn/ui (new-york style, slate theme) + Recharts (via shadcn chart)
 - Supabase (Postgres + RLS) for persistence
-- TanStack Table for data grids
 - react-simple-maps for trade lane visualization
 - @hello-pangea/dnd for CRM drag-and-drop
 - Zod for validation, date-fns for dates
@@ -16,9 +15,9 @@ Freight forwarding analytics dashboard for SAR Transport. Take-home assignment f
 
 src/
   app/              # Next.js App Router pages (server components by default)
-    page.tsx         # Dashboard - KPIs, charts, trade lane map, filters
-    report/          # Data Quality Report (Part B)
-    enquiries/       # Enquiry Tracker CRM (Part C)
+    page.tsx         # Dashboard - KPIs, charts (charts built, filters and trade lane map pending)
+    report/          # Data Quality Report (Part B) (not yet built)
+    enquiries/       # Enquiry Tracker CRM (Part C) (not yet built)
   components/
     dashboard/       # KPI cards, charts, filters, trade lane map
     layout/          # Navbar, shared layout components
@@ -56,10 +55,10 @@ npx tsx scripts/verify-cleaning.ts # Verify cleaning pipeline numbers
 
 ## Data Cleaning (10 Issues - Order Matters)
 
-1. DATE FORMAT SWAP (Critical): Excel swapped dd/mm to mm/dd for dates where day <= 12. Swap back for datetime objects across booking_date, invoice_date, payment_date.
+1. DATE FORMAT SWAP (Critical): Excel read some dd/mm dates as mm/dd. Swap a serial date back only if its stored day is a month the column covers (booking 9-11, invoice and payment 9-12); other serials are genuine.
 2. DUPLICATES: 30 job_nos appear twice. Remove second copy.
 3. SALESPERSON NAMES: Normalize variants ("Rahul  Sharma" -> "Rahul Sharma", "Priya N" -> "Priya Nair").
-4. ZONE MISASSIGNMENT: Pune rows tagged "North" corrected to "West".
+4. ZONE MISASSIGNMENT: 6 Pune rows tagged 'North' corrected to 'West' (7 in source, 1 removed as duplicate first).
 5. CURRENCY: USD (83.50) and AED (22.73) converted to INR.
 6. CANCELLED: 115 cancelled jobs flagged, excluded from KPI calculations.
 7. NEGATIVE MARGIN: 20 jobs where revenue < cost, flagged but kept.

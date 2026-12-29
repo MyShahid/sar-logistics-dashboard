@@ -146,18 +146,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
 
     if (booking.swapped || invoice.swapped || payment.swapped) {
       swappedRows++;
-      const changed = (
-        [["booking_date", booking], ["invoice_date", invoice], ["payment_date", payment]] as const
-      ).filter(([, parsed]) => parsed.swapped);
-      for (const [field, parsed] of changed) {
-        shipment.cleaning_flags!.push({
-          field,
-          issue: "Day and month swapped by Excel",
-          action: "auto_fixed",
-          original_value: parsed.uncorrected,
-          cleaned_value: parsed.value,
-        });
-      }
+      shipment.cleaning_flags!.push({ issue: 1, flag: "date_swapped" });
       if (dateBefore.length < EXAMPLE_LIMIT) {
         const keys = ["booking_date", "invoice_date", "payment_date"];
         dateBefore.push(pick({ job_no: shipment.job_no, ...uncorrected }, keys));
@@ -223,7 +212,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     title: string;
     severity: Severity;
     action: CleaningAction;
-    field: string;
+    flag: string;
     columns: string[];
     apply: (shipment: CleanedShipment) => boolean;
     describe: (count: number) => string;
@@ -238,14 +227,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
       count++;
 
       const fixed = options.action === "auto_fixed";
-      const field = options.field as keyof CleanedShipment;
-      shipment.cleaning_flags!.push({
-        field: options.field,
-        issue: options.title,
-        action: options.action,
-        original_value: original[field],
-        ...(fixed && { cleaned_value: shipment[field] }),
-      });
+      shipment.cleaning_flags!.push({ issue: options.number, flag: options.flag });
 
       if (before.length < EXAMPLE_LIMIT) {
         before.push(pick(original, options.columns));
@@ -275,7 +257,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     title: "Salesperson name variants",
     severity: "Medium",
     action: "auto_fixed",
-    field: "salesperson",
+    flag: "salesperson_normalized",
     columns: ["salesperson"],
     apply: (s) => {
       const name = normalizeSalesperson(s.salesperson);
@@ -291,7 +273,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     title: "Zone does not match branch",
     severity: "High",
     action: "auto_fixed",
-    field: "zone",
+    flag: "zone_corrected",
     columns: ["branch", "zone"],
     apply: (s) => {
       const zone = zoneForBranch(s.branch);
@@ -307,7 +289,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     title: "Foreign currency amounts",
     severity: "Critical",
     action: "auto_fixed",
-    field: "revenue_inr",
+    flag: "currency_converted",
     columns: ["currency", "revenue", "cost", "revenue_inr", "cost_inr"],
     apply: (s) => {
       if (getRateToInr(s.currency) === 1) return false;
@@ -324,7 +306,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     title: "Cancelled jobs",
     severity: "Medium",
     action: "flagged",
-    field: "status",
+    flag: "cancelled",
     columns: ["status", "revenue_inr", "cost_inr"],
     apply: (s) => {
       if (s.status !== "Cancelled") return false;
@@ -340,7 +322,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     title: "Negative margin",
     severity: "Medium",
     action: "flagged",
-    field: "revenue_inr",
+    flag: "negative_margin",
     columns: ["status", "revenue_inr", "cost_inr"],
     apply: (s) => s.revenue_inr < s.cost_inr,
     describe: (n) => `${n} jobs have revenue below cost. Values left unchanged.`,
@@ -351,7 +333,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     title: "Delivered without invoice",
     severity: "High",
     action: "flagged",
-    field: "invoice_date",
+    flag: "delivered_no_invoice",
     columns: ["status", "invoice_date", "revenue_inr"],
     apply: (s) => s.status === "Delivered" && s.invoice_date === null,
     describe: (n) => `${n} delivered jobs have no invoice date.`,
@@ -362,7 +344,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     title: "In transit but already paid",
     severity: "Medium",
     action: "flagged",
-    field: "payment_date",
+    flag: "in_transit_paid",
     columns: ["status", "invoice_date", "payment_date"],
     apply: (s) => s.status === "In transit" && s.payment_date !== null,
     describe: (n) => `${n} in-transit jobs already have a payment date.`,
@@ -388,12 +370,7 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
   for (const { shipment } of rows) {
     const violations = findDateViolations(shipment);
     for (const violation of violations) {
-      shipment.cleaning_flags!.push({
-        field: violation.later,
-        issue: `Date order: ${violation.label}`,
-        action: "flagged",
-        original_value: shipment[violation.later],
-      });
+      shipment.cleaning_flags!.push({ issue: 10, flag: violation.key });
     }
     if (violations.length > 0 && violationBefore.length < EXAMPLE_LIMIT) {
       const keys = ["booking_date", "invoice_date", "payment_date"];

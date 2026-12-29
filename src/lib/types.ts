@@ -8,11 +8,10 @@ export type CleaningAction = "auto_fixed" | "flagged" | "excluded";
 
 /** One entry in `shipments.cleaning_flags`. */
 export interface CleaningFlag {
-  field: string;
-  issue: string;
-  action: CleaningAction;
-  original_value?: unknown;
-  cleaned_value?: unknown;
+  /** The issue's number, matching `cleaning_log.issue_number`. */
+  issue: number;
+  /** Short snake_case code, e.g. "cancelled" or "negative_margin". */
+  flag: string;
 }
 
 /** DATE columns are "YYYY-MM-DD" strings; TIMESTAMPTZ columns are ISO 8601 strings. */

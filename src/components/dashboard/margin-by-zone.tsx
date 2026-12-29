@@ -3,7 +3,7 @@
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { formatExactCurrency, formatPercent } from "@/lib/formatters";
-import type { ZoneMargin } from "@/lib/queries";
+import type { ZoneMargin } from "@/lib/aggregations";
 import { ChartCard, TooltipRow } from "./chart-card";
 import { ZONE_COLORS } from "./chart-colors";
 

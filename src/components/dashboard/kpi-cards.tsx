@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { formatIndianCurrency, formatNumber, formatPercent } from "@/lib/formatters";
-import type { ShipmentKpis } from "@/lib/queries";
+import type { ShipmentKpis } from "@/lib/aggregations";
 
 export function KpiCards({ kpis }: { kpis: ShipmentKpis }) {
   const cards = [

@@ -3,7 +3,7 @@
 import { Pie, PieChart } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { formatNumber, formatPercent } from "@/lib/formatters";
-import type { ModeDirectionSplit as Split, SplitSlice } from "@/lib/queries";
+import type { ModeDirectionSplit as Split, SplitSlice } from "@/lib/aggregations";
 import { ChartCard, TooltipRow } from "./chart-card";
 import { DIRECTION_COLORS, MODE_COLORS } from "./chart-colors";
 

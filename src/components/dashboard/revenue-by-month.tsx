@@ -10,7 +10,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { formatCrore, formatExactCurrency } from "@/lib/formatters";
-import type { MonthRevenue } from "@/lib/queries";
+import type { MonthRevenue } from "@/lib/aggregations";
 import { ChartCard, TooltipRow } from "./chart-card";
 import { MODE_COLORS } from "./chart-colors";
 

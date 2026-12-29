@@ -3,7 +3,7 @@
 import { Bar, BarChart, LabelList, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { formatCrore, formatExactCurrency } from "@/lib/formatters";
-import type { CustomerRevenue } from "@/lib/queries";
+import type { CustomerRevenue } from "@/lib/aggregations";
 import { ChartCard, TooltipRow } from "./chart-card";
 
 const config = { revenue: { label: "Revenue", color: "var(--primary)" } } satisfies ChartConfig;

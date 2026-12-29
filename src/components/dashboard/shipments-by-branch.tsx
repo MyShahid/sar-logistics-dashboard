@@ -3,7 +3,7 @@
 import { Bar, BarChart, LabelList, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { formatNumber } from "@/lib/formatters";
-import type { BranchShipments } from "@/lib/queries";
+import type { BranchShipments } from "@/lib/aggregations";
 import { ChartCard, TooltipRow } from "./chart-card";
 import { ZONE_COLORS } from "./chart-colors";
 

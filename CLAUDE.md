@@ -15,7 +15,7 @@ Freight forwarding analytics dashboard for SAR Transport. Take-home assignment f
 
 src/
   app/              # Next.js App Router pages (server components by default)
-    page.tsx         # Dashboard - KPIs, charts (charts built, filters and trade lane map pending)
+    page.tsx         # Dashboard - KPIs, filters, trade lane map, charts
     report/          # Data Quality Report (Part B) (not yet built)
     enquiries/       # Enquiry Tracker CRM (Part C) (not yet built)
   components/
@@ -25,6 +25,8 @@ src/
     cleaning/        # Data cleaning pipeline (10 issues, pure functions)
     supabase/        # client.ts (browser), server.ts (SSR with cookies)
     queries.ts       # Server-side Supabase query functions
+    aggregations.ts  # Pure KPI/chart calculations (server and browser)
+    filters.ts       # Dashboard filter types and filtering
     constants.ts     # Exchange rates, zone-branch map, port coordinates
     formatters.ts    # Indian currency (Cr/L), percentage, number formatting
     types.ts         # Shipment, Enquiry, CleaningLogEntry interfaces
@@ -69,6 +71,7 @@ npx tsx scripts/verify-cleaning.ts # Verify cleaning pipeline numbers
 ## Conventions
 
 - Server Components by default. Use "use client" only when needed (interactivity, hooks).
+- The dashboard fetches all non-cancelled shipments once; dashboard-view.tsx filters them in the browser.
 - All data fetching through src/lib/queries.ts using the server Supabase client.
 - Supabase returns max 1,000 rows per request - queries must paginate.
 - Indian number formatting: use formatIndianCurrency() from formatters.ts.

@@ -2,7 +2,9 @@
 
 Freight forwarding analytics, data quality reporting and an enquiry CRM for SAR Transport, built as a take-home assignment for an AI Product Engineer Intern role.
 
-**Live URL:** _[placeholder — will fill after deploy]_
+**Live URL:** https://sar-logistics-dashboard.vercel.app/
+
+**Repository:** https://github.com/MyShahid/sar-logistics-dashboard
 
 ## Tech stack
 
@@ -51,7 +53,7 @@ Requires Node.js 22 or later and a [Supabase](https://supabase.com) project.
 1. Clone and install:
 
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/MyShahid/sar-logistics-dashboard.git
    cd sar-logistics-dashboard
    npm install
    ```
@@ -116,16 +118,20 @@ supabase/         SQL migrations
 ## Screenshots
 
 ### Dashboard
-_[placeholder]_
+
+![Dashboard page](docs/screenshots/dashboard.png)
 
 ### Data Quality Report
-_[placeholder]_
+
+![Data Quality Report page](docs/screenshots/data-quality-report.png)
 
 ### Enquiry Tracker
-_[placeholder]_
+
+![Enquiry Tracker page](docs/screenshots/enquiry-tracker.png)
 
 ### AI Log
-_[placeholder]_
+
+![AI Log page](docs/screenshots/ai-log.png)
 
 ## Author
 

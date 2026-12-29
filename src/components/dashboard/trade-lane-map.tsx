@@ -7,7 +7,7 @@ import land from "world-atlas/land-110m.json";
 import type { TradeFlow } from "@/lib/aggregations";
 import type { ShipmentFilters } from "@/lib/filters";
 import { PORT_COORDINATES } from "@/lib/constants";
-import { formatCrore, formatIndianCurrency, formatNumber } from "@/lib/formatters";
+import { formatCrore, formatNumber } from "@/lib/formatters";
 import { ChartCard } from "./chart-card";
 import { MODE_COLORS } from "./chart-colors";
 
@@ -66,7 +66,7 @@ function Lanes({ flows, show, hide }: { flows: TradeFlow[]; show: Show; hide: ()
         const path = `M${from[0]},${from[1]} Q${cx},${cy} ${to[0]},${to[1]}`;
 
         const key = `${flow.origin}-${flow.destination}-${flow.mode}`;
-        const text = `${flow.origin} → ${flow.destination}: ${plural(flow.count)}, ${formatIndianCurrency(flow.revenue)} revenue`;
+        const text = `${flow.origin} → ${flow.destination}: ${plural(flow.count)}, ${formatCrore(flow.revenue)} revenue`;
 
         return (
           <g

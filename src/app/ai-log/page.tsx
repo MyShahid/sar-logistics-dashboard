@@ -14,7 +14,7 @@ const PROMPTS = [
 ];
 
 const MISTAKES = [
-  "Claude initially found 644 serial-number cells in booking_date and treated them all as date swaps, checking only that one column. Verification showed that not all serials needed swapping, and that invoice_date and payment_date had the same problem. The corrected pipeline checks all three date columns and applies the swap only when the stored day is a valid month for that column's range — fixing 967 rows in total.",
+  "Claude initially found 644 serial-number cells in booking_date and treated them all as date swaps, checking only that one column. Verification showed that not all serials needed swapping, and that invoice_date and payment_date had the same problem. The corrected pipeline checks all three date columns and applies the swap only when the stored day is a valid month for that column's range — fixing 953 rows after duplicates are removed.",
   "Claude identified INMUN port code as Mumbai. Research showed INMUN is actually Mundra port in Gujarat — Mumbai's seaport is INNSA (Nhava Sheva). The port coordinates and labels were corrected.",
   "The initial cancelled shipment count was 105. Claude had only counted cancelled jobs with zero revenue. A recount found 115 cancelled shipments — 10 had non-zero revenue/cost amounts that needed to be excluded from KPI calculations.",
 ];

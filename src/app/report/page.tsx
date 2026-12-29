@@ -47,7 +47,9 @@ const RECOMMENDATIONS = [
 ];
 
 export default async function ReportPage() {
-  const [entries, data] = await Promise.all([getCleaningLog(), getReportData()]);
+  const [log, data] = await Promise.all([getCleaningLog(), getReportData()]);
+  const { rows_affected, description } = data.dateIssue;
+  const entries = log.map((e) => (e.issue_number === 1 ? { ...e, rows_affected, description } : e));
   const affected = Object.fromEntries(entries.map((e) => [e.issue_number, e.rows_affected]));
 
   const stats = [

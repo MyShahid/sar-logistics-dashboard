@@ -39,17 +39,19 @@ export const getReportData = cache(async () => {
   const sheet = XLSX.read(file).Sheets.shipments;
   if (!sheet) throw new Error('Sheet "shipments" not found');
   const raw = XLSX.utils.sheet_to_json<RawShipmentRow>(sheet, { defval: null });
-  const { cleanedShipments } = cleanShipmentData(raw);
+  const { cleanedShipments, cleaningReport } = cleanShipmentData(raw);
+  // One row per job, matching the pipeline, which drops exact duplicate copies.
+  const unique = [...new Map(raw.map((row) => [String(row.job_no).trim(), row])).values()];
   const cleanByJob = new Map(cleanedShipments.map((s) => [s.job_no, s]));
 
   // Date cells: how many were swapped, and how many could be read either way.
   const columns = (Object.keys(COLUMN_MONTHS) as DateColumn[]).map((column) => {
-    const parsed = raw.map((row) => parseDateCell(row[column], column));
+    const parsed = unique.map((row) => parseDateCell(row[column], column));
     const swapped = parsed.filter((p) => p.swapped);
     return {
       column,
-      text: raw.filter((row) => typeof row[column] === "string").length,
-      serial: raw.filter((row) => typeof row[column] === "number").length,
+      text: unique.filter((row) => typeof row[column] === "string").length,
+      serial: unique.filter((row) => typeof row[column] === "number").length,
       swapped: swapped.length,
       bothPlausible: swapped.filter((p) => COLUMN_MONTHS[column].includes(monthOf(p.uncorrected!))).length,
     };
@@ -60,9 +62,9 @@ export const getReportData = cache(async () => {
     jobNo: String(row.job_no),
     ...parseDateCell(row.booking_date, "booking_date"),
   }));
-  const serialBookingDays = booking
-    .filter((_, index) => typeof raw[index].booking_date === "number")
-    .map((b) => Number(b.uncorrected!.slice(8)));
+  const serialBookingDays = unique
+    .filter((row) => typeof row.booking_date === "number")
+    .map((row) => Number(parseDateCell(row.booking_date, "booking_date").uncorrected!.slice(8)));
   const months = Array.from({ length: 12 }, (_, index) => ({
     month: format(new Date(2026, index, 1), "MMM"),
     stored: booking.filter((b) => monthOf(b.uncorrected!) === index + 1).length,
@@ -102,6 +104,8 @@ export const getReportData = cache(async () => {
   );
 
   return {
+    // Recalculated here so the page is right even if `cleaning_log` was seeded earlier.
+    dateIssue: cleaningReport[0],
     rawRows: raw.length,
     uniqueRows: cleanedShipments.length,
     duplicates: raw.length - cleanedShipments.length,

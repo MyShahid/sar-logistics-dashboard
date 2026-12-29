@@ -101,18 +101,12 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
   // Issue 1: parse every row, correcting swapped dates.
   const dateBefore: Example[] = [];
   const dateAfter: Example[] = [];
-  const swaps = { booking_date: 0, invoice_date: 0, payment_date: 0 };
-  let swappedRows = 0;
 
   let rows: WorkingRow[] = rawRows.map((raw) => {
     const booking = parseDateCell(raw.booking_date, "booking_date");
     const invoice = parseDateCell(raw.invoice_date, "invoice_date");
     const payment = parseDateCell(raw.payment_date, "payment_date");
     if (booking.value === null) throw new Error(`Job ${String(raw.job_no)}: missing booking_date`);
-
-    if (booking.swapped) swaps.booking_date++;
-    if (invoice.swapped) swaps.invoice_date++;
-    if (payment.swapped) swaps.payment_date++;
 
     const revenue = amount(raw, "revenue");
     const cost = amount(raw, "cost");
@@ -145,7 +139,6 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     };
 
     if (booking.swapped || invoice.swapped || payment.swapped) {
-      swappedRows++;
       shipment.cleaning_flags!.push({ issue: 1, flag: "date_swapped" });
       if (dateBefore.length < EXAMPLE_LIMIT) {
         const keys = ["booking_date", "invoice_date", "payment_date"];
@@ -155,19 +148,6 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     }
     return { shipment, uncorrected };
   });
-
-  report.push(
-    entry(
-      1,
-      "Day and month swapped in dates",
-      "Critical",
-      "auto_fixed",
-      swappedRows,
-      `Excel read dd/mm dates as mm/dd. Swapped back ${swaps.booking_date} booking, ${swaps.invoice_date} invoice and ${swaps.payment_date} payment dates.`,
-      { rows: dateBefore },
-      { rows: dateAfter },
-    ),
-  );
 
   // Issue 2: drop exact duplicate copies, keeping the first.
   const seen = new Map<string, string>();
@@ -186,6 +166,30 @@ export function cleanShipmentData(rawRows: RawShipmentRow[]): CleaningResult {
     removed.push(shipment);
     return false;
   });
+
+  // Issue 1 is counted after de-duplication, so removed copies are not counted twice.
+  const swaps = { booking_date: 0, invoice_date: 0, payment_date: 0 };
+  let swappedRows = 0;
+  for (const { shipment, uncorrected } of rows) {
+    const columns = (Object.keys(swaps) as (keyof typeof swaps)[]).filter(
+      (column) => shipment[column] !== uncorrected[column],
+    );
+    for (const column of columns) swaps[column]++;
+    if (columns.length > 0) swappedRows++;
+  }
+
+  report.push(
+    entry(
+      1,
+      "Day and month swapped in dates",
+      "Critical",
+      "auto_fixed",
+      swappedRows,
+      `Excel read dd/mm dates as mm/dd. Swapped back ${swaps.booking_date} booking, ${swaps.invoice_date} invoice and ${swaps.payment_date} payment dates.`,
+      { rows: dateBefore },
+      { rows: dateAfter },
+    ),
+  );
 
   const removedJobs = removed.map((s) => s.job_no);
   const duplicateExamples = removed

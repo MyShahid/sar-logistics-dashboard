@@ -29,7 +29,7 @@ The source workbook has 1,530 shipment rows. Ten issues were handled, in this or
 
 | # | Issue | Rows | Action |
 | --- | --- | --- | --- |
-| 1 | Day and month swapped in dates | 967 | Fixed |
+| 1 | Day and month swapped in dates | 953 | Fixed |
 | 2 | Duplicate job numbers | 30 | Removed |
 | 3 | Salesperson name variants | 34 | Fixed |
 | 4 | Zone does not match branch | 6 | Fixed |
@@ -40,7 +40,7 @@ The source workbook has 1,530 shipment rows. Ten issues were handled, in this or
 | 9 | In transit but already paid | 70 | Flagged |
 | 10 | Date order violations | 10 | Flagged |
 
-**Key insight: date ambiguity.** Excel read many dd/mm dates as mm/dd, so 9 October was stored as 10 September. The data covers known months (bookings September to November; invoices and payments September to December), so a stored date is swapped back only if its day is one of those months. This corrects 1,193 dates in 967 rows and cuts rows with impossible date order from 575 to 10. A date that reads as a valid month either way cannot be proven from the cell alone, so the fix rests on that month range.
+**Key insight: date ambiguity.** Excel read many dd/mm dates as mm/dd, so 9 October was stored as 10 September. The data covers known months (bookings September to November; invoices and payments September to December), so a stored date is swapped back only if its day is one of those months. This corrects 1,174 dates in 953 rows and cuts rows with impossible date order from 575 to 10. A date that reads as a valid month either way cannot be proven from the cell alone, so the fix rests on that month range.
 
 Result: 1,500 unique shipments, 1,385 after excluding cancellations, ₹36.15 Cr revenue and 14.20% gross margin.
 
